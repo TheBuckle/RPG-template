@@ -1,29 +1,32 @@
 using UnityEngine;
 
-public class InteractableGround : MonoBehaviour, IInteractable
+namespace RPG_Template.Interactable
 {
-    public void EndHover()
+    public class InteractableGround : MonoBehaviour, IInteractable
     {
-        //we don't care about hovering over the ground
+        public void EndHover()
+        {
+            //we don't care about hovering over the ground
+        }
+
+        public void Interact(PlayerController playerController)
+        {
+            //we don't interact with the ground
+        }
+
+        public void OnHover()
+        {
+            //hovering over the ground
+        }
+
+        public void OnLeftClick(PlayerController playerController, RaycastHit hit)
+        {
+
+        }
+
+        public void OnRightClick(PlayerController playerController, RaycastHit hit)
+        {
+            playerController.MoveTo(hit.point);
+        }
     }
-
-    public void Interact(PlayerController playerController)
-    {
-        //we don't interact with the ground
-    }
-
-    public void OnHover()
-    {
-        //hovering over the ground
-    }
-
-    public void OnLeftClick(PlayerController playerController, RaycastHit hit)
-    {
-
-    }
-
-    public void OnRightClick(PlayerController playerController, RaycastHit hit)
-    {
-        playerController.MoveTo(hit.point);
-    }    
 }

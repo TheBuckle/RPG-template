@@ -1,57 +1,72 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent(typeof(NavMeshAgent))]
-public class PlayerController : MonoBehaviour
+namespace RPG_Template
 {
-    private NavMeshAgent _agent;
-    private IInteractable _interactableTarget;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Awake()
+    [RequireComponent(typeof(NavMeshAgent))]
+    public class PlayerController : MonoBehaviour
     {
-        _agent = GetComponent<NavMeshAgent>();
-    }
+        private NavMeshAgent _agent;
+        private IInteractable _interactableTarget;
 
-    // Update is called once per frame
-    void Update()
-    {
-        if(_interactableTarget != null && !_agent.pathPending 
-            && _agent.remainingDistance <= _agent.stoppingDistance 
-            && _agent.velocity.sqrMagnitude < 0.01f)
+        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        void Awake()
         {
-            _interactableTarget.Interact(this);
+            _agent = GetComponent<NavMeshAgent>();
+        }
+
+        // Update is called once per frame
+        void Update()
+        {
+            if (_interactableTarget != null && !_agent.pathPending
+                && _agent.remainingDistance <= _agent.stoppingDistance
+                && _agent.velocity.sqrMagnitude < 0.01f)
+            {
+                _interactableTarget.Interact(this);
+                _interactableTarget = null;
+            }
+        }
+        public bool CanInteractAtPosition(Vector3 position)
+        {
+            var distanceToInteractionPoint = (transform.position - position).sqrMagnitude;
+            return distanceToInteractionPoint <= (_agent.stoppingDistance * _agent.stoppingDistance);
+        }
+        public bool TryImmediateInteraction(IInteractable interactable, Vector3 interactionPosition)
+        {
+            if (CanInteractAtPosition(interactionPosition))
+            {
+                interactable.Interact(this);
+                return true;
+            }
+            return false;
+        }
+        public void MoveTo(Vector3 position)
+        {
+            _agent.SetDestination(position);
+        }
+        public void MoveAndInteract(Vector3 position, IInteractable interactableTarget)
+        {
+            if (_interactableTarget == interactableTarget && PositionIsNearDestination(position, _agent.radius)) return;            
+            _interactableTarget = interactableTarget;
+            _agent.SetDestination(position);
+        }
+
+        private bool PositionIsNearDestination(Vector3 position, float minDistance)
+        {
+            float distance = (position - _agent.destination).sqrMagnitude;
+            return distance < minDistance * minDistance;
+        }
+
+        private void ClearCurrentInteractableTarget()
+        {
             _interactableTarget = null;
         }
-    }
-    public bool CanInteractAtPosition(Vector3 position)
-    {
-        var distanceToInteractionPoint = (transform.position - position).sqrMagnitude;
-        return distanceToInteractionPoint <=(_agent.stoppingDistance * _agent.stoppingDistance);
-    }
-    public bool TryImmediateInteraction(IInteractable interactable, Vector3 interactionPosition)
-    {
-        if (CanInteractAtPosition(interactionPosition))
-        {
-            if (_interactableTarget == interactable) ClearCurrentInteractableTarget();
-            interactable.Interact(this);
-            return true;
-        }
-        return false;
-    }
-    public void MoveTo(Vector3 position)
-    {
-        _agent.SetDestination(position);
-    }
-    public void MoveAndInteract(Vector3 position, IInteractable interactableTarget)
-    {
-        if (_interactableTarget == interactableTarget) return;
-        _interactableTarget = interactableTarget;
-        _agent.SetDestination(position);        
-    }
 
-    public void ClearCurrentInteractableTarget()
-    {
-        _interactableTarget = null;
+        public void ClearAnyExistingAction()
+        {
+            if (_interactableTarget != null) ClearCurrentInteractableTarget();
+            _agent.ResetPath();
+        }
     }
 }
