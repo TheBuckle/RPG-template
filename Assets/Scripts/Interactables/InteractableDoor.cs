@@ -12,6 +12,7 @@ namespace RPG_Template.Interactable
         private ObjectAnimation.IObjectAnimControl _doorAnim;
         private bool isDoorOpen;
         private PlayerController _waitingPlayer;
+        private float _moveToDistance = 2f;
 
         private void Awake()
         {
@@ -55,10 +56,18 @@ namespace RPG_Template.Interactable
 
         public void HasActivated()
         {
-            //tell player to move
-            //determine player side
-            //determine target position
-            //move player
+            var dot = Vector3.Dot(transform.position, _waitingPlayer.transform.position);
+            Vector3 targetPosition;
+
+            if(dot > 0)
+            {//player in front of door
+                targetPosition = transform.position + ((-transform.forward) * _moveToDistance);
+            }
+            else
+            {//player behind door
+                targetPosition = transform.position + (transform.forward * _moveToDistance);
+            }
+            _waitingPlayer.MoveTo(targetPosition);
             _waitingPlayer = null;
 
         }

@@ -15,6 +15,10 @@ namespace RPG_Template
         {
             _agent = GetComponent<NavMeshAgent>();
         }
+        private void Start()
+        {
+            SnapToNavmesh();
+        }
 
         // Update is called once per frame
         void Update()
@@ -67,6 +71,13 @@ namespace RPG_Template
         {
             if (_interactableTarget != null) ClearCurrentInteractableTarget();
             _agent.ResetPath();
+        }
+        private void SnapToNavmesh()
+        {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit meshHit, 1f, NavMesh.AllAreas))
+            {
+                _agent.Move(meshHit.position);
+            }
         }
     }
 }
