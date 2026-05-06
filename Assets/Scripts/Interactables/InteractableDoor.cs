@@ -11,6 +11,7 @@ namespace RPG_Template.Interactable
         private NavMeshObstacle _obstacle;
         private ObjectAnimation.IObjectAnimControl _doorAnim;
         private bool isDoorOpen;
+        private PlayerController _waitingPlayer;
 
         private void Awake()
         {
@@ -37,8 +38,9 @@ namespace RPG_Template.Interactable
             else
             {
                 OpenDoor();
+                _waitingPlayer = playerController;
             }
-            //move plyer trough door
+            //move player trough door
         }
         private void SetObstacleState(bool state) => _obstacle.enabled = state;
 
@@ -51,5 +53,19 @@ namespace RPG_Template.Interactable
             _doorAnim.Deactivate();
         }
 
+        public void HasActivated()
+        {
+            //tell player to move
+            //determine player side
+            //determine target position
+            //move player
+            _waitingPlayer = null;
+
+        }
+
+        public void HasDeactivated()
+        {
+            //do any door is closed cleanup and vfx
+        }
     }
 }
