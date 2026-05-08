@@ -31,6 +31,18 @@ namespace RPG_Template
                 _interactableTarget = null;
             }
         }
+        private void OnTriggerEnter(Collider other)
+        {
+            Debug.Log("Hit collider");
+            var triggers = other.transform.root.GetComponents<ITriggerable>();
+            if (triggers != null && triggers.Length > 0)
+            {
+                foreach (var trigger in triggers) 
+                {
+                    trigger.ActivateTrigger(this);
+                }
+            }
+        }
         public bool CanInteractAtPosition(Vector3 position)
         {
             var distanceToInteractionPoint = (transform.position - position).sqrMagnitude;
@@ -78,6 +90,13 @@ namespace RPG_Template
             {
                 _agent.Move(meshHit.position);
             }
+        }
+
+        public void TeleportTo(Transform teleportTarget)
+        {
+            _agent.ResetPath();
+            _agent.Warp(teleportTarget.position);
+            transform.rotation = teleportTarget.rotation;
         }
     }
 }
